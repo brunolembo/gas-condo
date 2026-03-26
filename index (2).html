@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0f14">
+<title>Gás 2026 · Cond. Fernando Araújo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14;--s1:#161820;--s2:#1e2028;--s3:#252830;
+  --bdr:#2a2d3a;--acc:#f0a500;--acc2:#e05c00;
+  --blue:#4a9eff;--green:#2ecc71;--red:#e74c3c;
+  --purple:#9b59b6;--txt:#e8eaf0;--muted:#6b7080;
+  --r:10px;--sbot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-family:'Syne',sans-serif;display:flex;flex-direction:column}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--s1);border-bottom:1px solid var(--bdr);padding:0 1rem;height:56px;display:flex;align-items:center;gap:.6rem;flex-shrink:0;z-index:50;position:relative}
+.t-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.t-info{flex:1;min-width:0}
+.t-title{font-size:.82rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-sub{font-size:.6rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-actions{display:flex;gap:.35rem;flex-shrink:0}
+.ico-btn{background:var(--s2);border:1px solid var(--bdr);color:var(--txt);width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.ico-btn:active{background:var(--s3);transform:scale(.92)}
+.ico-btn.acc{background:var(--acc);border-color:var(--acc);color:#000}
+
+/* ── LAYOUT ── */
+.app-body{flex:1;display:flex;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:210px;background:var(--s1);border-right:1px solid var(--bdr);overflow-y:auto;flex-shrink:0;display:flex;flex-direction:column}
+.sb-section{padding:.8rem 1rem .3rem;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-top:1px solid var(--bdr);margin-top:.3rem}
+.sb-section:first-child{border-top:none;margin-top:0}
+.sb-btn{display:flex;align-items:center;gap:8px;width:100%;padding:.55rem 1rem;background:none;border:none;color:var(--muted);text-align:left;cursor:pointer;font-family:'Syne',sans-serif;font-size:.82rem;font-weight:600;transition:all .15s;position:relative}
+.sb-btn:hover{background:var(--s2);color:var(--txt)}
+.sb-btn.active{background:rgba(240,165,0,.1);color:var(--acc)}
+.sb-btn.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--acc);border-radius:0 2px 2px 0}
+.sb-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.m-dot{width:7px;height:7px;border-radius:50%;background:var(--bdr);flex-shrink:0;margin-left:auto}
+.m-dot.full{background:var(--green)}
+.m-dot.partial{background:var(--acc)}
+
+/* ── BOTTOM NAV ── */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--bdr);height:calc(56px + var(--sbot));padding-bottom:var(--sbot);z-index:100}
+.bnav-inner{display:flex;height:56px}
+.bn-btn{flex:1;background:none;border:none;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:'Syne',sans-serif;font-size:.58rem;font-weight:700;transition:color .15s}
+.bn-icon{font-size:19px;transition:transform .15s}
+.bn-btn.active{color:var(--acc)}
+.bn-btn.active .bn-icon{transform:scale(1.12)}
+
+/* ── DRAWER ── */
+.doverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:250px;background:var(--s1);border-right:1px solid var(--bdr);z-index:201;transform:translateX(-100%);transition:transform .25s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+.drawer.open{transform:translateX(0)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.view{display:none;padding:1rem}
+.view.active{display:block}
+
+/* ── MONTH HEADER ── */
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:.5rem;flex-wrap:wrap}
+.mhdr h2{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}
+.mhdr-acts{display:flex;gap:.4rem;flex-wrap:wrap}
+
+/* ── ACTION BUTTONS ── */
+.btn{padding:.48rem 1rem;border-radius:8px;border:1px solid var(--bdr);cursor:pointer;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:.3rem}
+.btn:active{transform:scale(.96)}
+.btn-acc{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:var(--acc);color:#000}
+.btn-ghost{background:var(--s2);color:var(--txt)}
+.btn-blue{background:rgba(74,158,255,.1);border-color:rgba(74,158,255,.3);color:var(--blue)}
+.btn-red{background:rgba(231,76,60,.1);border-color:rgba(231,76,60,.3);color:var(--red)}
+.btn-green{background:rgba(46,204,113,.1);border-color:rgba(46,204,113,.3);color:var(--green)}
+.btn-purple{background:rgba(155,89,182,.1);border-color:rgba(155,89,182,.3);color:var(--purple)}
+
+/* ── BOLETO BAR ── */
+.boleto-bar{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:.75rem 1rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.boleto-info{flex:1;min-width:0}
+.boleto-name{font-size:.78rem;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boleto-status{font-size:.65rem;color:var(--muted)}
+.boleto-status.ok{color:var(--green)}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem;margin-bottom:.75rem}
+.stat-card{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:.7rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cc,var(--acc))}
+.stat-lbl{font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:3px}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:600}
+
+/* ── NATURGY CONFIG ── */
+.nat-bar{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:.75rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55rem;margin-bottom:.75rem}
+.cfg-lbl{display:block;font-size:.58rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:3px}
+.cfg-inp{width:100%;background:var(--bg);border:1px solid var(--bdr);color:var(--txt);padding:.45rem .6rem;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.85rem;outline:none;transition:border-color .2s}
+.cfg-inp:focus{border-color:var(--acc)}
+.cfg-inp[readonly]{color:var(--blue)}
+.cfg-inp.auto-filled{border-color:rgba(46,204,113,.4);color:var(--green)}
+
+/* ── HINT ── */
+.hint{font-size:.68rem;color:var(--muted);padding:.4rem 0 .65rem;display:flex;align-items:center;gap:.4rem}
+
+/* ── MOBILE CARDS ── */
+.apto-cards{display:flex;flex-direction:column;gap:.5rem}
+.ac{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:.75rem}
+.ac-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.ac-num{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:700;background:var(--s2);border:1px solid var(--bdr);padding:2px 10px;border-radius:5px}
+.ac-res .ac-cons{font-size:.68rem;color:var(--muted)}
+.ac-res .ac-val{font-family:'JetBrains Mono',monospace;font-size:.92rem;font-weight:600;color:var(--green);text-align:right}
+.ac-inputs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.ac-fld label{display:block;font-size:.58rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:3px}
+.ac-inp{width:100%;background:var(--bg);border:1px solid var(--bdr);color:var(--txt);padding:.55rem .6rem;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:1rem;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.ac-inp:focus{border-color:var(--blue);background:var(--s2)}
+.ac-inp.auto{color:var(--blue);border-color:rgba(74,158,255,.3);background:rgba(74,158,255,.05)}
+.ac-inp[readonly]{pointer-events:none}
+
+/* ── DESKTOP TABLE ── */
+.tbl-wrap{display:none;background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:.75rem}
+table{width:100%;border-collapse:collapse}
+thead th{background:var(--s2);padding:.6rem .7rem;text-align:left;font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+tbody tr{border-bottom:1px solid var(--bdr)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody td{padding:.35rem .5rem}
+.ti{width:90px;background:var(--bg);border:1px solid var(--bdr);color:var(--txt);padding:.3rem .45rem;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:.82rem;outline:none;transition:border-color .2s}
+.ti:focus{border-color:var(--blue)}
+.ti.auto{color:var(--blue);border-color:rgba(74,158,255,.25);background:rgba(74,158,255,.05);pointer-events:none}
+.tc{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--muted);text-align:center;min-width:60px}
+.tc.has{color:var(--txt)}
+.tv{font-family:'JetBrains Mono',monospace;font-size:.83rem;color:var(--green);text-align:center;min-width:80px}
+.ta{font-family:'JetBrains Mono',monospace;font-size:.83rem;font-weight:700}
+.tr-total{background:rgba(240,165,0,.05)!important}
+.tr-total td{color:var(--acc)!important;font-weight:700}
+.tr-corr{background:rgba(74,158,255,.04)!important}
+.tr-corr td{color:var(--blue)!important;font-size:.75rem}
+
+/* ── SUMMARY ── */
+.sum-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem}
+.sc{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:.9rem;cursor:pointer;transition:border-color .15s}
+.sc:active{border-color:var(--acc)}
+.sc .sm{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.4rem}
+.sc .stv{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:var(--acc)}
+.sc .snv{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--blue);margin-top:2px}
+.sc .sdv{font-family:'JetBrains Mono',monospace;font-size:.7rem;margin-top:3px}
+.sdv.pos{color:var(--green)}.sdv.neg{color:var(--red)}
+.sc .scm{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);margin-top:3px}
+.empty-sc{color:var(--muted);font-size:.75rem;padding:.3rem 0}
+
+/* ── HISTORY ── */
+.hist-sel-w{margin-bottom:1rem}
+.hist-sel-w label{display:block;font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.4rem}
+select{width:100%;background:var(--s2);border:1px solid var(--bdr);color:var(--txt);padding:.55rem .75rem;border-radius:8px;font-family:'Syne',sans-serif;font-size:.88rem;outline:none;-webkit-appearance:none}
+.hist-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.hc{background:var(--s1);border:1px solid var(--bdr);border-radius:8px;padding:.65rem;text-align:center}
+.hc .hcm{font-size:.58rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
+.hc .hcc{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:600}
+.hc .hcv{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--green);margin-top:2px}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:1.5rem;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:1rem;font-weight:800;margin-bottom:1rem}
+.modal-body{display:flex;flex-direction:column;gap:.75rem}
+.modal-row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.5rem}
+.modal-field label{display:block;font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
+.modal-field input{width:100%;background:var(--bg);border:1px solid var(--bdr);color:var(--txt);padding:.5rem .7rem;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.9rem;outline:none}
+.modal-field input:focus{border-color:var(--acc)}
+.modal-txt{font-size:.78rem;color:var(--muted);line-height:1.5}
+.modal-extracted{background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:.75rem;font-size:.75rem;font-family:'JetBrains Mono',monospace;color:var(--muted);max-height:120px;overflow-y:auto;white-space:pre-wrap;margin-top:.3rem}
+.parse-result{display:flex;flex-direction:column;gap:.4rem}
+.parse-item{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;background:var(--s2);border-radius:6px}
+.parse-item .pi-lbl{font-size:.7rem;color:var(--muted);flex:1}
+.parse-item .pi-val{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--green);font-weight:600}
+.parse-item .pi-val.empty{color:var(--red)}
+
+/* ── EXPORT MODAL ── */
+.export-opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-top:.5rem}
+.exp-btn{padding:.75rem .5rem;border-radius:8px;border:1px solid var(--bdr);background:var(--s2);color:var(--txt);cursor:pointer;font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;text-align:center;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.exp-btn:hover{border-color:var(--acc);color:var(--acc)}
+.exp-btn .exp-icon{font-size:24px}
+
+/* ── IMPORT MODAL ── */
+.imp-drop{border:2px dashed var(--bdr);border-radius:var(--r);padding:2rem 1rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);position:relative}
+.imp-drop:hover,.imp-drop.drag{border-color:var(--purple);background:rgba(155,89,182,.06)}
+.imp-drop-icon{font-size:38px;margin-bottom:.5rem}
+.imp-drop p{font-size:.82rem;color:var(--muted);line-height:1.5}
+.imp-drop strong{color:var(--txt)}
+.imp-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.imp-section-title{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:.75rem 0 .35rem;font-weight:700}
+.imp-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.imp-info-card{background:var(--bg);border:1px solid var(--bdr);border-radius:7px;padding:.5rem .7rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.imp-info-card .iic-lbl{font-size:.65rem;color:var(--muted)}
+.imp-info-card .iic-val{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:600}
+.imp-info-card.green{border-color:rgba(46,204,113,.3);background:rgba(46,204,113,.05)}
+.imp-info-card.purple{border-color:rgba(155,89,182,.3);background:rgba(155,89,182,.05)}
+.imp-month-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}
+.ims-btn{padding:.45rem;border-radius:6px;border:1px solid var(--bdr);background:var(--s2);color:var(--muted);cursor:pointer;font-family:'Syne',sans-serif;font-size:.73rem;font-weight:600;text-align:center;transition:all .15s}
+.ims-btn:hover{border-color:var(--purple);color:var(--purple)}
+.ims-btn.selected{border-color:var(--purple);background:rgba(155,89,182,.18);color:var(--purple)}
+.imp-preview{border:1px solid var(--bdr);border-radius:8px;overflow:hidden;max-height:240px;overflow-y:auto}
+.imp-preview table{width:100%;border-collapse:collapse}
+.imp-preview thead th{position:sticky;top:0;background:var(--s2);padding:.4rem .55rem;text-align:center;font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;border-bottom:1px solid var(--bdr)}
+.imp-preview thead th:first-child{text-align:left}
+.imp-preview tbody tr{border-bottom:1px solid var(--bdr)}
+.imp-preview tbody tr:last-child{border-bottom:none}
+.imp-preview tbody tr.row-changed{background:rgba(155,89,182,.07)}
+.imp-preview tbody td{padding:.32rem .55rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;text-align:center}
+.imp-preview tbody td:first-child{text-align:left;font-weight:700;color:var(--txt)}
+.imp-preview .val-new{color:var(--green);font-weight:600}
+.imp-preview .val-empty{color:var(--muted)}
+.imp-preview .val-overwrite{color:var(--acc)}
+.imp-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.18rem .55rem;border-radius:20px;font-size:.67rem;font-weight:700;margin-left:.4rem}
+.imp-badge.ok{background:rgba(46,204,113,.15);color:var(--green)}
+.imp-badge.warn{background:rgba(240,165,0,.15);color:var(--acc)}
+.imp-badge.err{background:rgba(231,76,60,.15);color:var(--red)}
+.imp-status{display:flex;align-items:center;gap:.5rem;padding:.5rem .7rem;border-radius:7px;font-size:.78rem;margin-top:.4rem}
+.imp-status.ok{background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.25);color:var(--green)}
+.imp-status.warn{background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.25);color:var(--acc)}
+.imp-status.err{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.25);color:var(--red)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(68px + var(--sbot));left:50%;transform:translateX(-50%) translateY(16px);background:var(--green);color:#000;padding:.45rem 1.25rem;border-radius:20px;font-size:.8rem;font-weight:700;opacity:0;transition:all .3s;pointer-events:none;z-index:600;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .bnav{display:flex;flex-direction:column}
+  .main{padding-bottom:calc(56px + var(--sbot))}
+  .view{padding:.7rem}
+  .nat-bar{grid-template-columns:1fr 1fr}
+  .nat-bar .cfg-field:last-child{grid-column:1/-1}
+  .tbl-wrap{display:none!important}
+  .apto-cards{display:flex}
+  .mhdr-acts .btn span.label{display:none}
+  .export-opts{grid-template-columns:1fr}
+}
+@media(min-width:769px){
+  .bnav{display:none!important}
+  .drawer,.doverlay{display:none!important}
+  .apto-cards{display:none}
+  .tbl-wrap{display:block}
+  .sum-grid{grid-template-columns:repeat(4,1fr)}
+  .hist-grid{grid-template-columns:repeat(6,1fr)}
+  .nat-bar{grid-template-columns:repeat(3,1fr)}
+}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="t-logo">🔥</div>
+  <div class="t-info">
+    <div class="t-title">Controle de Gás 2026</div>
+    <div class="t-sub">Cond. Fernando Araújo · CNPJ 29.274.148/0001-00</div>
+  </div>
+  <div class="t-actions">
+    <button class="ico-btn" id="btn-drawer-top" onclick="toggleDrawer()" title="Meses" style="display:none">☰</button>
+    <button class="ico-btn" onclick="openImport()" title="Importar Excel" style="background:rgba(155,89,182,.15);border-color:rgba(155,89,182,.3);color:var(--purple)">📥</button>
+    <button class="ico-btn acc" onclick="saveAll()" title="Salvar dados">💾</button>
+    <button class="ico-btn btn-green" onclick="openExport()" title="Exportar" style="background:rgba(46,204,113,.15);border-color:rgba(46,204,113,.3);color:var(--green)">📤</button>
+  </div>
+</header>
+
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-section">Navegação</div>
+    <button class="sb-btn active" id="sb-lanc" onclick="setView('lanc',this)">
+      <span class="sb-icon">📋</span>Lançamento
+    </button>
+    <button class="sb-btn" id="sb-resumo" onclick="setView('resumo',this)">
+      <span class="sb-icon">📊</span>Resumo Anual
+    </button>
+    <button class="sb-btn" id="sb-hist" onclick="setView('hist',this)">
+      <span class="sb-icon">🏠</span>Por Apartamento
+    </button>
+    <div class="sb-section" id="sb-mes-section">Meses 2026</div>
+    <div id="sb-months"></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── VIEW: LANÇAMENTO ── -->
+    <div class="view active" id="view-lanc">
+      <div class="mhdr">
+        <h2 id="hdr-mes">Janeiro</h2>
+        <div class="mhdr-acts">
+          <button class="btn btn-purple" onclick="openImport()">📥 <span class="label">Importar</span></button>
+          <button class="btn btn-blue" onclick="openBoleto()">📎 <span class="label">Boleto</span></button>
+          <button class="btn btn-red" onclick="confirmClear()">🗑 <span class="label">Limpar</span></button>
+          <button class="btn btn-acc" onclick="saveAll()">💾 <span class="label">Salvar</span></button>
+        </div>
+      </div>
+
+      <!-- Boleto bar -->
+      <div class="boleto-bar" id="boleto-bar" style="display:none">
+        <div>📎</div>
+        <div class="boleto-info">
+          <div class="boleto-name" id="boleto-name">—</div>
+          <div class="boleto-status ok" id="boleto-status">Dados lidos do boleto</div>
+        </div>
+        <button class="btn btn-red" style="padding:.3rem .7rem;font-size:.72rem" onclick="removeBoleto()">✕</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid">
+        <div class="stat-card" style="--cc:var(--txt)">
+          <div class="stat-lbl">Consumo Total</div>
+          <div class="stat-val" id="sc-cons">—</div>
+        </div>
+        <div class="stat-card" style="--cc:var(--acc)">
+          <div class="stat-lbl">Valor Total</div>
+          <div class="stat-val" id="sc-val">—</div>
+        </div>
+        <div class="stat-card" style="--cc:var(--blue)">
+          <div class="stat-lbl">Valor NATURGY</div>
+          <div class="stat-val" id="sc-nat" style="color:var(--blue)">—</div>
+        </div>
+        <div class="stat-card" style="--cc:var(--green)">
+          <div class="stat-lbl">Tarifa Corrigida</div>
+          <div class="stat-val" id="sc-corr" style="color:var(--green)">—</div>
+        </div>
+      </div>
+
+      <!-- NATURGY config -->
+      <div class="nat-bar">
+        <div class="cfg-field">
+          <label class="cfg-lbl">Tarifa NATURGY (R$/m³)</label>
+          <input type="number" step="0.0001" class="cfg-inp" id="cfg-tarifa"
+            placeholder="ex: 9.8805" oninput="onCfgChange()">
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-lbl">Consumo NATURGY (m³)</label>
+          <input type="number" class="cfg-inp" id="cfg-consumo"
+            placeholder="ex: 86" oninput="onCfgChange()">
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-lbl">Valor Total NATURGY (R$)</label>
+          <input type="text" class="cfg-inp" id="cfg-nat-val" readonly>
+        </div>
+      </div>
+
+      <div class="hint">
+        <span style="color:var(--blue)">●</span> Campos azuis são preenchidos automaticamente da leitura anterior
+      </div>
+
+      <!-- Mobile cards -->
+      <div class="apto-cards" id="mobile-cards"></div>
+
+      <!-- Desktop table -->
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Apto</th>
+              <th>Med. Anterior (m³)</th>
+              <th>Med. Atual (m³)</th>
+              <th style="text-align:center">Consumo (m³)</th>
+              <th style="text-align:center">Valor a Pagar (R$)</th>
+            </tr>
+          </thead>
+          <tbody id="desktop-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── VIEW: RESUMO ── -->
+    <div class="view" id="view-resumo">
+      <div class="mhdr"><h2>Resumo Anual</h2><span style="font-size:.75rem;color:var(--muted)">2026</span></div>
+      <div class="sum-grid" id="sum-grid"></div>
+    </div>
+
+    <!-- ── VIEW: HISTÓRICO ── -->
+    <div class="view" id="view-hist">
+      <div class="mhdr"><h2>Por Apartamento</h2></div>
+      <div class="hist-sel-w">
+        <label>Selecione o Apartamento</label>
+        <select id="hist-sel" onchange="renderHist()"></select>
+      </div>
+      <div class="hist-grid" id="hist-grid"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <div class="bnav-inner">
+    <button class="bn-btn active" id="bn-lanc" onclick="setView('lanc',this,true)">
+      <span class="bn-icon">📋</span>Lançar
+    </button>
+    <button class="bn-btn" id="bn-mes" onclick="toggleDrawer()">
+      <span class="bn-icon">📅</span>Mês
+    </button>
+    <button class="bn-btn" id="bn-resumo" onclick="setView('resumo',this,true)">
+      <span class="bn-icon">📊</span>Resumo
+    </button>
+    <button class="bn-btn" id="bn-hist" onclick="setView('hist',this,true)">
+      <span class="bn-icon">🏠</span>Apto
+    </button>
+  </div>
+</nav>
+
+<!-- DRAWER (mobile month picker) -->
+<div class="doverlay" id="doverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="sb-section" style="padding-top:1.2rem">Navegação</div>
+  <button class="sb-btn active" id="dr-lanc" onclick="setView('lanc',this,true);closeDrawer()">
+    <span class="sb-icon">📋</span>Lançamento
+  </button>
+  <button class="sb-btn" id="dr-resumo" onclick="setView('resumo',this,true);closeDrawer()">
+    <span class="sb-icon">📊</span>Resumo Anual
+  </button>
+  <button class="sb-btn" id="dr-hist" onclick="setView('hist',this,true);closeDrawer()">
+    <span class="sb-icon">🏠</span>Por Apartamento
+  </button>
+  <div class="sb-section">Meses 2026</div>
+  <div id="drawer-months"></div>
+</div>
+
+<!-- ── BOLETO MODAL ── -->
+<div class="modal-overlay" id="modal-boleto">
+  <div class="modal" style="max-width:420px">
+    <h3>⚡ Tarifa NATURGY</h3>
+    <div class="modal-body">
+      <p class="modal-txt" style="color:var(--muted);margin-bottom:1rem">
+        Informe os valores da fatura mensal da Naturgy/CEG.
+      </p>
+
+      <p class="imp-section-title">📅 Mês de destino</p>
+      <div class="imp-month-sel" id="fat-month-sel" style="margin-bottom:1rem"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem">
+        <div class="modal-field">
+          <label>Tarifa (R$/m³)</label>
+          <input type="number" step="0.0001" id="modal-tarifa" placeholder="ex: 9.4926"
+            style="font-size:1.1rem;font-weight:700">
+        </div>
+        <div class="modal-field">
+          <label>Consumo Corrigido (m³)</label>
+          <input type="number" step="1" id="modal-consumo" placeholder="ex: 87"
+            style="font-size:1.1rem;font-weight:700">
+        </div>
+      </div>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:.5rem">
+        Valores encontrados na tabela "Faixa de consumo" da fatura.
+      </p>
+    </div>
+    <div class="modal-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-boleto')">Cancelar</button>
+      <button class="btn btn-acc" onclick="applyBoleto()">✓ Aplicar ao mês</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CLEAR MODAL ── -->
+<div class="modal-overlay" id="modal-clear">
+  <div class="modal">
+    <h3>🗑 Limpar Medições</h3>
+    <div class="modal-body">
+      <p class="modal-txt">Tem certeza que deseja apagar todas as <strong>medições atuais (m³)</strong> de <strong id="clear-mes-name">Janeiro</strong>?</p>
+      <p class="modal-txt" style="color:var(--muted)">As medições anteriores e configurações NATURGY serão mantidas.</p>
+    </div>
+    <div class="modal-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-clear')">Cancelar</button>
+      <button class="btn btn-red" onclick="clearMonth()">🗑 Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EXPORT MODAL ── -->
+<div class="modal-overlay" id="modal-export">
+  <div class="modal">
+    <h3>📤 Exportar Relatório</h3>
+    <div class="modal-body">
+      <p class="modal-txt">Exportar dados de <strong id="exp-mes-name">Janeiro</strong>:</p>
+      <div class="export-opts">
+        <button class="exp-btn" onclick="exportPDF()">
+          <span class="exp-icon">📄</span>PDF
+        </button>
+        <button class="exp-btn" onclick="exportExcel()">
+          <span class="exp-icon">📊</span>Excel
+        </button>
+        <button class="exp-btn" onclick="exportCSV()">
+          <span class="exp-icon">📋</span>CSV
+        </button>
+      </div>
+    </div>
+    <div class="modal-row">
+      <button class="btn btn-ghost" onclick="closeModal('modal-export')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── IMPORT MODAL ── -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal" style="max-width:520px">
+    <h3>📥 Importar Excel</h3>
+    <div class="modal-body">
+
+      <!-- STEP 1: Drop zone -->
+      <div id="imp-step1">
+        <div class="imp-drop" id="imp-drop"
+          ondragover="impDragOver(event)" ondragleave="impDragLeave(event)" ondrop="impDrop(event)">
+          <input type="file" accept=".xlsx,.xls" onchange="impFileSelected(this)">
+          <div class="imp-drop-icon">📊</div>
+          <p><strong>Clique ou arraste aqui</strong><br>o arquivo Excel (.xlsx) exportado pelo sistema</p>
+        </div>
+        <div class="imp-status warn" style="margin-top:.6rem">
+          <span>💡</span>
+          <span>Use o arquivo exportado pelo botão <strong>📤 Excel</strong> deste sistema como template</span>
+        </div>
+      </div>
+
+      <!-- STEP 2: Preview & confirm -->
+      <div id="imp-step2" style="display:none">
+        <div id="imp-file-status"></div>
+
+        <p class="imp-section-title">📅 Mês de destino</p>
+        <div class="imp-month-sel" id="imp-month-sel"></div>
+
+        <p class="imp-section-title">⚙️ Configuração NATURGY detectada</p>
+        <div class="imp-info-grid" id="imp-nat-info"></div>
+
+        <p class="imp-section-title">📋 Prévia dos dados <span id="imp-count-badge"></span></p>
+        <div class="imp-preview" id="imp-preview-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Apto</th>
+                <th>Med. Anterior</th>
+                <th>Med. Atual</th>
+                <th>Consumo</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody id="imp-preview-body"></tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:.5rem;margin-top:.6rem;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:.4rem;font-size:.78rem;cursor:pointer;color:var(--muted)">
+            <input type="checkbox" id="imp-overwrite" checked style="accent-color:var(--purple)">
+            Sobrescrever dados existentes do mês
+          </label>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-row">
+      <button class="btn btn-ghost" onclick="impReset()">↩ Recomeçar</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-import')">Cancelar</button>
+      <button class="btn btn-purple" id="imp-confirm-btn" onclick="applyImport()"
+        style="display:none;background:rgba(155,89,182,.2);border-color:var(--purple);color:var(--purple)">
+        ✓ Importar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// CONSTANTES
+// ═══════════════════════════════════════════════════════
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+               'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const APTOS = [201,202,301,302,401,402,501,502,601,602,701,702,
+               801,802,901,902,1001,1002,1101,1102,1201];
+const COND  = { nome:'Condomínio Fernando Araújo', cnpj:'29.274.148/0001-00' };
+const LSKEY = 'gas_fa_2026_v4';
+
+// ═══════════════════════════════════════════════════════
+// DATA — fonte da verdade (tudo em branco inicialmente)
+// ═══════════════════════════════════════════════════════
+let DATA = {};
+let curMonth = 0;
+let curView  = 'lanc';
+
+function emptyMonth(m) {
+  const mo = { _tarifa: null, _consumoNaturgy: null, _boletoName: null };
+  for (const a of APTOS) mo[String(a)] = { ant: null, atu: null };
+  return mo;
+}
+
+function initData() {
+  try {
+    const saved = localStorage.getItem(LSKEY);
+    if (saved) { DATA = JSON.parse(saved); }
+  } catch(e) { DATA = {}; }
+
+  // Garantir que TODOS os 12 meses existam com todos os campos
+  for (let m = 0; m < 12; m++) {
+    const k = String(m);
+    if (!DATA[k] || typeof DATA[k] !== 'object') {
+      DATA[k] = emptyMonth(m);
+      continue;
+    }
+    if (DATA[k]._tarifa         === undefined) DATA[k]._tarifa         = null;
+    if (DATA[k]._consumoNaturgy === undefined) DATA[k]._consumoNaturgy = null;
+    if (DATA[k]._boletoName     === undefined) DATA[k]._boletoName     = null;
+    for (const a of APTOS) {
+      const ak = String(a);
+      if (!DATA[k][ak] || typeof DATA[k][ak] !== 'object') {
+        DATA[k][ak] = { ant: null, atu: null };
+      } else {
+        if (DATA[k][ak].ant === undefined) DATA[k][ak].ant = null;
+        if (DATA[k][ak].atu === undefined) DATA[k][ak].atu = null;
+      }
+    }
+  }
+}
+
+function persist() {
+  try { localStorage.setItem(LSKEY, JSON.stringify(DATA)); } catch(e) {
+    showToast('⚠️ Erro ao salvar. Armazenamento cheio?');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+const mk = () => String(curMonth);
+const ak = (a) => String(a);
+const fmtR = (v) => v !== null ? 'R$ ' + v.toFixed(2).replace('.',',') : '—';
+const fmtT = (v) => v !== null ? 'R$ ' + v.toFixed(4).replace('.',',') : '—';
+const num  = (v) => (v !== null && v !== undefined && v !== '') ? parseFloat(v) : null;
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+function init() {
+  initData();
+  buildSidebar();
+  buildDrawerMonths();
+  buildHistSel();
+  checkMobile();
+  renderLanc();
+  window.addEventListener('resize', checkMobile);
+}
+
+function checkMobile() {
+  const mob = window.innerWidth <= 768;
+  document.getElementById('btn-drawer-top').style.display = mob ? 'flex' : 'none';
+}
+
+// ═══════════════════════════════════════════════════════
+// SIDEBAR / DRAWER
+// ═══════════════════════════════════════════════════════
+function buildSidebar() {
+  const el = document.getElementById('sb-months');
+  el.innerHTML = '';
+  for (let m = 0; m < 12; m++) {
+    const btn = document.createElement('button');
+    btn.className = 'sb-btn' + (m === curMonth ? ' active' : '');
+    btn.dataset.m = m;
+    btn.innerHTML = `<span class="sb-icon">📅</span>${MESES[m]}<span class="m-dot ${dotStatus(m)}"></span>`;
+    btn.onclick = () => { selectMonth(m); };
+    el.appendChild(btn);
+  }
+}
+
+function buildDrawerMonths() {
+  const el = document.getElementById('drawer-months');
+  el.innerHTML = '';
+  for (let m = 0; m < 12; m++) {
+    const btn = document.createElement('button');
+    btn.className = 'sb-btn' + (m === curMonth ? ' active' : '');
+    btn.dataset.m = m;
+    btn.innerHTML = `<span class="sb-icon">📅</span>${MESES[m]}<span class="m-dot ${dotStatus(m)}"></span>`;
+    btn.onclick = () => { selectMonth(m); closeDrawer(); };
+    el.appendChild(btn);
+  }
+}
+
+function refreshMonthBtns() {
+  ['sb-months','drawer-months'].forEach(id => {
+    document.querySelectorAll(`#${id} .sb-btn`).forEach((btn, i) => {
+      btn.classList.toggle('active', i === curMonth);
+      const dot = btn.querySelector('.m-dot');
+      if (dot) dot.className = 'm-dot ' + dotStatus(i);
+    });
+  });
+}
+
+function dotStatus(m) {
+  const d = DATA[String(m)];
+  let n = 0;
+  for (const a of APTOS) if (d?.[String(a)]?.atu !== null && d?.[String(a)]?.atu !== undefined) n++;
+  if (n === 0) return '';
+  return n === APTOS.length ? 'full' : 'partial';
+}
+
+function toggleDrawer() {
+  const drawer = document.getElementById('drawer');
+  const open = drawer.classList.toggle('open');
+  document.getElementById('doverlay').style.display = open ? 'block' : 'none';
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('doverlay').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW SWITCHING
+// ═══════════════════════════════════════════════════════
+function setView(v, triggerBtn, isMobile) {
+  curView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+
+  // Sidebar btns
+  ['sb-lanc','sb-resumo','sb-hist'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+  const sbMap = {lanc:'sb-lanc', resumo:'sb-resumo', hist:'sb-hist'};
+  const sbEl = document.getElementById(sbMap[v]);
+  if (sbEl) sbEl.classList.add('active');
+
+  // Drawer btns
+  ['dr-lanc','dr-resumo','dr-hist'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+  const drMap = {lanc:'dr-lanc', resumo:'dr-resumo', hist:'dr-hist'};
+  const drEl = document.getElementById(drMap[v]);
+  if (drEl) drEl.classList.add('active');
+
+  // Bottom nav
+  if (isMobile) {
+    ['bn-lanc','bn-resumo','bn-hist'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    });
+    const bnMap = {lanc:'bn-lanc', resumo:'bn-resumo', hist:'bn-hist'};
+    const bnEl = document.getElementById(bnMap[v]);
+    if (bnEl) bnEl.classList.add('active');
+  }
+
+  // Show/hide mes section in sidebar
+  const mesSection = document.getElementById('sb-mes-section');
+  if (mesSection) mesSection.style.display = v === 'lanc' ? '' : 'none';
+  document.getElementById('sb-months').style.display = v === 'lanc' ? '' : 'none';
+
+  if (v === 'resumo') renderResumo();
+  if (v === 'hist') renderHist();
+}
+
+function selectMonth(m) {
+  curMonth = m;
+  setView('lanc', null, false);
+  // Update bottom nav
+  ['bn-lanc','bn-resumo','bn-hist'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+  document.getElementById('bn-lanc')?.classList.add('active');
+  refreshMonthBtns();
+  renderLanc();
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER LANÇAMENTO
+// ═══════════════════════════════════════════════════════
+function renderLanc() {
+  document.getElementById('hdr-mes').textContent = MESES[curMonth];
+  document.getElementById('clear-mes-name').textContent = MESES[curMonth];
+  document.getElementById('exp-mes-name').textContent = MESES[curMonth];
+
+  const d = DATA[mk()];
+  // Config fields
+  document.getElementById('cfg-tarifa').value  = d._tarifa ?? '';
+  document.getElementById('cfg-consumo').value = d._consumoNaturgy ?? '';
+
+  // Boleto bar
+  if (d._boletoName) {
+    document.getElementById('boleto-bar').style.display = 'flex';
+    document.getElementById('boleto-name').textContent = d._boletoName;
+  } else {
+    document.getElementById('boleto-bar').style.display = 'none';
+  }
+
+  renderMobileCards();
+  renderDesktopTable();
+  recalcAll();
+}
+
+function getPrevAtu(m, apto) {
+  if (m === 0) return null;
+  return DATA[String(m-1)]?.[ak(apto)]?.atu ?? null;
+}
+
+function renderMobileCards() {
+  const container = document.getElementById('mobile-cards');
+  container.innerHTML = '';
+  const d = DATA[mk()];
+  for (const apto of APTOS) {
+    const rec = d[ak(apto)];
+    const prevAtu = getPrevAtu(curMonth, apto);
+    const isAuto  = curMonth > 0 && prevAtu !== null && rec.ant === prevAtu;
+    const antDisp = rec.ant !== null ? rec.ant : (prevAtu !== null ? prevAtu : '');
+
+    const card = document.createElement('div');
+    card.className = 'ac';
+    card.innerHTML = `
+      <div class="ac-hdr">
+        <span class="ac-num">${apto}</span>
+        <div class="ac-res">
+          <div class="ac-cons" id="mc-c-${apto}">—</div>
+          <div class="ac-val" id="mc-v-${apto}">—</div>
+        </div>
+      </div>
+      <div class="ac-inputs">
+        <div class="ac-fld">
+          <label>Med. Anterior (m³)</label>
+          <input type="number" inputmode="decimal" class="ac-inp${isAuto?' auto':''}"
+            id="m-a-${apto}" value="${antDisp}"
+            ${isAuto?'readonly':''}
+            oninput="onAptoInput(${apto},'ant',this.value)" placeholder="—">
+        </div>
+        <div class="ac-fld">
+          <label>Med. Atual (m³)</label>
+          <input type="number" inputmode="decimal" class="ac-inp"
+            id="m-u-${apto}" value="${rec.atu !== null ? rec.atu : ''}"
+            oninput="onAptoInput(${apto},'atu',this.value)" placeholder="—">
+        </div>
+      </div>`;
+    container.appendChild(card);
+  }
+}
+
+function renderDesktopTable() {
+  const tbody = document.getElementById('desktop-tbody');
+  tbody.innerHTML = '';
+  const d = DATA[mk()];
+  for (const apto of APTOS) {
+    const rec = d[ak(apto)];
+    const prevAtu = getPrevAtu(curMonth, apto);
+    const isAuto  = curMonth > 0 && prevAtu !== null && rec.ant === prevAtu;
+    const antDisp = rec.ant !== null ? rec.ant : (prevAtu !== null ? prevAtu : '');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="ta">${apto}</td>
+      <td><input type="number" class="ti${isAuto?' auto':''}" id="d-a-${apto}"
+        value="${antDisp}" ${isAuto?'readonly':''}
+        oninput="onAptoInput(${apto},'ant',this.value)" placeholder="—"></td>
+      <td><input type="number" class="ti" id="d-u-${apto}"
+        value="${rec.atu !== null ? rec.atu : ''}"
+        oninput="onAptoInput(${apto},'atu',this.value)" placeholder="—"></td>
+      <td class="tc" id="d-c-${apto}">—</td>
+      <td class="tv" id="d-v-${apto}">—</td>`;
+    tbody.appendChild(tr);
+  }
+  // Total row
+  const trTot = document.createElement('tr');
+  trTot.className = 'tr-total';
+  trTot.innerHTML = `<td class="ta">TOTAL</td><td></td><td></td>
+    <td class="tc" id="d-tc">—</td><td class="tv" id="d-tv">—</td>`;
+  tbody.appendChild(trTot);
+  // Tarifa corrigida
+  const trCorr = document.createElement('tr');
+  trCorr.className = 'tr-corr';
+  trCorr.innerHTML = `<td colspan="3" style="padding:.5rem .75rem;font-size:.72rem">Tarifa Corrigida (R$/m³)</td>
+    <td colspan="2" class="tc" id="d-tcc">—</td>`;
+  tbody.appendChild(trCorr);
+}
+
+// ═══════════════════════════════════════════════════════
+// INPUT HANDLERS — atualizam DATA diretamente
+// ═══════════════════════════════════════════════════════
+function onAptoInput(apto, field, rawVal) {
+  const v = rawVal !== '' ? parseFloat(rawVal) : null;
+  DATA[mk()][ak(apto)][field] = isNaN(v) ? null : v;
+  recalcApto(apto);
+}
+
+function onCfgChange() {
+  const t = parseFloat(document.getElementById('cfg-tarifa').value);
+  const c = parseFloat(document.getElementById('cfg-consumo').value);
+  DATA[mk()]._tarifa = isNaN(t) ? null : t;
+  DATA[mk()]._consumoNaturgy = isNaN(c) ? null : c;
+  recalcAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// RECALC
+// ═══════════════════════════════════════════════════════
+
+// Retorna a tarifa corrigida: valorNaturgy / consumoTotal dos aptos
+// Se não há consumoNaturgy configurado, usa a tarifa bruta como fallback
+function getTarifaCorrigida() {
+  const d   = DATA[mk()];
+  const tar = d._tarifa;
+  const con = d._consumoNaturgy;
+  const nat = (tar && con) ? tar * con : null;
+  // Soma consumo total dos aptos
+  let tot = 0, hasAny = false;
+  for (const a of APTOS) {
+    const r = d[ak(a)];
+    if (r.ant !== null && r.atu !== null) { tot += r.atu - r.ant; hasAny = true; }
+  }
+  if (nat && hasAny && tot > 0) return nat / tot;  // tarifa corrigida
+  return tar;  // fallback: tarifa bruta
+}
+
+function recalcApto(apto) {
+  const d    = DATA[mk()][ak(apto)];
+  const corr = getTarifaCorrigida();          // ← usa tarifa corrigida
+  const ant  = d.ant, atu = d.atu;
+  const cons = (ant !== null && atu !== null) ? atu - ant : null;
+  const val  = (cons !== null && corr)        ? cons * corr : null;
+
+  // Mobile
+  const mc = document.getElementById(`mc-c-${apto}`);
+  const mv = document.getElementById(`mc-v-${apto}`);
+  if (mc) mc.textContent = cons !== null ? cons + ' m³' : '—';
+  if (mv) { mv.textContent = val !== null ? fmtR(val) : '—'; mv.style.color = val !== null ? 'var(--green)' : 'var(--muted)'; }
+  // Desktop
+  const dc = document.getElementById(`d-c-${apto}`);
+  const dv = document.getElementById(`d-v-${apto}`);
+  if (dc) { dc.textContent = cons !== null ? cons : '—'; dc.className = 'tc' + (cons !== null ? ' has' : ''); }
+  if (dv) dv.textContent = val !== null ? fmtR(val) : '—';
+
+  recalcTotals();
+}
+
+function recalcAll() {
+  const tar = DATA[mk()]._tarifa;
+  const con = DATA[mk()]._consumoNaturgy;
+  const nat = (tar !== null && con !== null) ? tar * con : null;
+  document.getElementById('cfg-nat-val').value = nat ? fmtR(nat) : '';
+  document.getElementById('sc-nat').textContent = nat ? fmtR(nat) : '—';
+  // Recalcula todos os aptos — importante: recalcTotals só é chamado
+  // após o último para evitar chamadas redundantes
+  for (const a of APTOS) recalcApto(a);
+}
+
+function recalcTotals() {
+  let tot = 0, hasAny = false;
+  const tar = DATA[mk()]._tarifa;
+  const con = DATA[mk()]._consumoNaturgy;
+  for (const a of APTOS) {
+    const d = DATA[mk()][ak(a)];
+    if (d.ant !== null && d.atu !== null) { tot += d.atu - d.ant; hasAny = true; }
+  }
+  const nat      = (tar && con)              ? tar * con  : null;
+  const corr     = (nat && hasAny && tot>0)  ? nat / tot  : null;
+  // Valor total = soma dos valores individuais (cada um já usa tarifa corrigida)
+  const totalVal = (hasAny && corr)          ? tot * corr : null;
+
+  document.getElementById('sc-cons').textContent = hasAny ? tot + ' m³' : '—';
+  document.getElementById('sc-val').textContent  = totalVal ? fmtR(totalVal) : '—';
+  document.getElementById('sc-corr').textContent = corr ? fmtT(corr) : '—';
+
+  const dtc = document.getElementById('d-tc');
+  const dtv = document.getElementById('d-tv');
+  const dcc = document.getElementById('d-tcc');
+  if (dtc) { dtc.textContent = hasAny ? tot : '—'; dtc.className = 'tc' + (hasAny?' has':''); }
+  if (dtv) dtv.textContent = totalVal ? fmtR(totalVal) : '—';
+  if (dcc) dcc.textContent = corr ? fmtT(corr) + '/m³' : '—';
+}
+
+// ═══════════════════════════════════════════════════════
+// SAVE
+// ═══════════════════════════════════════════════════════
+function saveAll() {
+  // Propagar: atu do mês atual → ant do próximo mês
+  if (curMonth < 11) {
+    const nk = String(curMonth + 1);
+    if (!DATA[nk]) DATA[nk] = emptyMonth(curMonth + 1);
+    for (const a of APTOS) {
+      const atuVal = DATA[mk()][ak(a)]?.atu;
+      if (atuVal !== null && atuVal !== undefined) {
+        DATA[nk][ak(a)].ant = atuVal;
+      }
+    }
+  }
+  persist();
+  refreshMonthBtns();
+  showToast(`✅ ${MESES[curMonth]} salvo!`);
+}
+
+// ═══════════════════════════════════════════════════════
+// CLEAR MONTH
+// ═══════════════════════════════════════════════════════
+function confirmClear() { openModal('modal-clear'); }
+
+function clearMonth() {
+  const d = DATA[mk()];
+  for (const a of APTOS) d[ak(a)].atu = null;
+  closeModal('modal-clear');
+  persist();
+  renderLanc();
+  showToast(`🗑 Medições de ${MESES[curMonth]} apagadas`);
+}
+
+// ═══════════════════════════════════════════════════════
+// BOLETO UPLOAD
+// ═══════════════════════════════════════════════════════
+function openBoleto() {
+  document.getElementById('boleto-file-inp').value = '';
+  document.getElementById('boleto-parse-result').style.display = 'none';
+  document.getElementById('boleto-loading').style.display = 'none';
+  document.getElementById('boleto-confirm-btn').style.display = 'none';
+  openModal('modal-boleto');
+}
+
+function removeBoleto() {
+  DATA[mk()]._boletoName = null;
+  persist();
+}
+
+// ── Abre modal e pré-seleciona mês atual ─────────────────
+let _fatMes = null;
+function openBoleto() {
+  _fatMes = curMonth;
+  // Preenche seletor de mês
+  const sel = document.getElementById('fat-month-sel');
+  sel.innerHTML = '';
+  for (let i = 0; i < 12; i++) {
+    const b = document.createElement('button');
+    b.className = 'ims-btn' + (i === _fatMes ? ' selected' : '');
+    b.textContent = MESES[i].substring(0,3) + ' ' + String(i+1).padStart(2,'0');
+    b.onclick = () => {
+      _fatMes = i;
+      sel.querySelectorAll('.ims-btn').forEach((x,j) => x.classList.toggle('selected', j===i));
+      // Preenche com valores já salvos do mês selecionado
+      const d = DATA[String(i)];
+      document.getElementById('modal-tarifa').value  = d?._tarifa         ?? '';
+      document.getElementById('modal-consumo').value = d?._consumoNaturgy ?? '';
+    };
+    sel.appendChild(b);
+  }
+  // Preenche com valores já salvos do mês atual
+  const d = DATA[mk()];
+  document.getElementById('modal-tarifa').value  = d?._tarifa         ?? '';
+  document.getElementById('modal-consumo').value = d?._consumoNaturgy ?? '';
+  openModal('modal-boleto');
+}
+
+// ── Aplica os valores ao mês selecionado ─────────────────
+function applyBoleto() {
+  const tarifa  = parseFloat(document.getElementById('modal-tarifa').value);
+  const consumo = parseFloat(document.getElementById('modal-consumo').value);
+  const dest    = _fatMes ?? curMonth;
+
+  if (isNaN(tarifa) && isNaN(consumo)) { showToast('⚠️ Preencha ao menos um valor'); return; }
+
+  if (!isNaN(tarifa))  DATA[String(dest)]._tarifa         = tarifa;
+  if (!isNaN(consumo)) DATA[String(dest)]._consumoNaturgy = consumo;
+
+  persist();
+  if (dest !== curMonth) selectMonth(dest);
+  else renderLanc();
+  closeModal('modal-boleto');
+  showToast('✅ Tarifa/consumo aplicados a ' + MESES[dest]);
+}
+
+
+// ═══════════════════════════════════════════════════════
+// RESUMO ANUAL
+// ═══════════════════════════════════════════════════════
+function calcMonthStats(m) {
+  const d = DATA[String(m)];
+  let tot = 0, has = false;
+  for (const a of APTOS) {
+    const r = d?.[ak(a)];
+    if (r?.ant !== null && r?.ant !== undefined && r?.atu !== null && r?.atu !== undefined) {
+      tot += r.atu - r.ant; has = true;
+    }
+  }
+  if (!has) return null;
+  const tar  = d._tarifa, con = d._consumoNaturgy;
+  const nat  = tar && con ? tar * con : null;
+  const corr = nat && tot > 0 ? nat / tot : null;
+  const tVal = corr ? tot * corr : (tar ? tot * tar : null);  // usa tarifa corrigida
+  return { tot, tVal, nat, corr };
+}
+
+function renderResumo() {
+  const grid = document.getElementById('sum-grid');
+  grid.innerHTML = '';
+  for (let m = 0; m < 12; m++) {
+    const info = calcMonthStats(m);
+    const card = document.createElement('div');
+    card.className = 'sc';
+    card.onclick = () => selectMonth(m);
+    if (info) {
+      const diff = (info.tVal && info.nat) ? info.tVal - info.nat : null;
+      card.innerHTML = `
+        <div class="sm">${MESES[m]}</div>
+        <div class="stv">${info.tVal ? fmtR(info.tVal) : '—'}</div>
+        <div class="snv">NATURGY: ${info.nat ? fmtR(info.nat) : '—'}</div>
+        ${diff !== null ? `<div class="sdv ${diff>=0?'pos':'neg'}">${diff>=0?'+':'-'}${fmtR(Math.abs(diff))}</div>` : ''}
+        <div class="scm">${info.tot} m³</div>`;
+    } else {
+      card.innerHTML = `<div class="sm">${MESES[m]}</div><div class="empty-sc">Sem dados</div>`;
+    }
+    grid.appendChild(card);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// HISTÓRICO POR APARTAMENTO
+// ═══════════════════════════════════════════════════════
+function buildHistSel() {
+  const sel = document.getElementById('hist-sel');
+  for (const a of APTOS) {
+    const opt = document.createElement('option');
+    opt.value = a; opt.textContent = 'Apartamento ' + a;
+    sel.appendChild(opt);
+  }
+}
+
+function renderHist() {
+  const apto = parseInt(document.getElementById('hist-sel').value);
+  const grid = document.getElementById('hist-grid');
+  grid.innerHTML = '';
+  for (let m = 0; m < 12; m++) {
+    const r   = DATA[String(m)]?.[ak(apto)];
+    const _tar = DATA[String(m)]?._tarifa;
+    const _con = DATA[String(m)]?._consumoNaturgy;
+    const cons = (r?.ant !== null && r?.ant !== undefined && r?.atu !== null && r?.atu !== undefined)
+                 ? r.atu - r.ant : null;
+    // Tarifa corrigida para este mês (requer consumo total do mês)
+    const _nat = (_tar && _con) ? _tar * _con : null;
+    let _tot = 0;
+    for (const _a of APTOS) { const _r = DATA[String(m)]?.[ak(_a)]; if (_r?.ant!=null&&_r?.atu!=null) _tot += _r.atu-_r.ant; }
+    const _corr = (_nat && _tot > 0) ? _nat / _tot : _tar;
+    const val  = (cons !== null && _corr) ? cons * _corr : null;
+    const cell = document.createElement('div');
+    cell.className = 'hc';
+    cell.innerHTML = `
+      <div class="hcm">${MESES[m].substring(0,3)}</div>
+      <div class="hcc" style="color:${cons!==null?'var(--txt)':'var(--muted)'}">${cons!==null?cons+' m³':'—'}</div>
+      <div class="hcv">${val!==null?fmtR(val):''}</div>`;
+    grid.appendChild(cell);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════
+function openExport() {
+  document.getElementById('exp-mes-name').textContent = MESES[curMonth];
+  openModal('modal-export');
+}
+
+// ── CSV ──
+function exportCSV() {
+  const d  = DATA[mk()];
+  const rows = [['Apartamento','Med. Anterior (m³)','Med. Atual (m³)','Consumo (m³)','Valor a Pagar (R$)']];
+  // Calcula tarifa corrigida para o CSV
+  let _totCSV = 0;
+  for (const a of APTOS) { const r=d[ak(a)]; if (r.ant!==null&&r.atu!==null) _totCSV+=r.atu-r.ant; }
+  const _natCSV  = (d._tarifa&&d._consumoNaturgy) ? d._tarifa*d._consumoNaturgy : null;
+  const _corrCSV = (_natCSV && _totCSV>0) ? _natCSV/_totCSV : d._tarifa;
+  for (const a of APTOS) {
+    const r    = d[ak(a)];
+    const cons = (r.ant!==null && r.atu!==null) ? r.atu - r.ant : '';
+    const val  = (cons!=='' && _corrCSV) ? (cons * _corrCSV).toFixed(2).replace('.',',') : '';
+    rows.push([a, r.ant??'', r.atu??'', cons, val ? 'R$ '+val : '']);
+  }
+  // Total
+  let tot = _totCSV;
+  const totVal = _corrCSV ? (tot * _corrCSV).toFixed(2).replace('.',',') : '';
+  rows.push(['TOTAL','','',tot, totVal ? 'R$ '+totVal : '']);
+  rows.push([]);
+  rows.push(['Tarifa NATURGY (R$/m³)', d._tarifa ? String(d._tarifa).replace('.',',') : '']);
+  rows.push(['Consumo NATURGY (m³)', d._consumoNaturgy ?? '']);
+
+  const csv = '\uFEFF' + rows.map(r => r.join(';')).join('\r\n');
+  downloadBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}),
+    `Gas_${MESES[curMonth]}_2026.csv`);
+  closeModal('modal-export');
+  showToast('📋 CSV exportado!');
+}
+
+// ── EXCEL ──
+async function exportExcel() {
+  if (!window.XLSX) {
+    showToast('⏳ Carregando...');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  }
+  const d   = DATA[mk()];
+  const tar = d._tarifa;
+  const wb  = XLSX.utils.book_new();
+
+  // Cabeçalho
+  const wsData = [
+    [COND.nome],
+    ['CNPJ: ' + COND.cnpj],
+    [`Relatório de Consumo de Gás - ${MESES[curMonth]} 2026`],
+    [],
+    ['Apartamento','Med. Anterior (m³)','Med. Atual (m³)','Consumo (m³)','Valor a Pagar (R$)'],
+  ];
+  // Tarifa corrigida para Excel
+  let _totXLS = 0;
+  for (const a of APTOS) { const r=d[ak(a)]; if (r.ant!==null&&r.atu!==null) _totXLS+=r.atu-r.ant; }
+  const _natXLS  = (tar&&d._consumoNaturgy) ? tar*d._consumoNaturgy : null;
+  const _corrXLS = (_natXLS && _totXLS>0) ? _natXLS/_totXLS : tar;
+  for (const a of APTOS) {
+    const r    = d[ak(a)];
+    const cons = (r.ant!==null && r.atu!==null) ? r.atu - r.ant : null;
+    const val  = (cons!==null && _corrXLS) ? parseFloat((cons * _corrXLS).toFixed(2)) : null;
+    wsData.push([a, r.ant??null, r.atu??null, cons, val]);
+  }
+  let tot = _totXLS;
+  const totVal = _corrXLS ? parseFloat((tot*_corrXLS).toFixed(2)) : null;
+  wsData.push(['TOTAL', null, null, tot, totVal]);
+  wsData.push([]);
+  wsData.push(['Tarifa NATURGY (R$/m³)', d._tarifa ?? null]);
+  wsData.push(['Consumo NATURGY (m³)',   d._consumoNaturgy ?? null]);
+  wsData.push(['Valor NATURGY (R$)',     (d._tarifa&&d._consumoNaturgy) ? parseFloat((d._tarifa*d._consumoNaturgy).toFixed(2)) : null]);
+  wsData.push(['Gerado em', new Date().toLocaleString('pt-BR')]);
+
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  // Larguras das colunas
+  ws['!cols'] = [{wch:14},{wch:20},{wch:18},{wch:14},{wch:18}];
+
+  XLSX.utils.book_append_sheet(wb, ws, MESES[curMonth]);
+  XLSX.writeFile(wb, `Gas_${MESES[curMonth]}_2026.xlsx`);
+  closeModal('modal-export');
+  showToast('📊 Excel exportado!');
+}
+
+// ── PDF ──
+function exportPDF() {
+  closeModal('modal-export');
+  gerarRelatorio();
+}
+
+// ── PDF GENERATOR ──
+function gerarRelatorio() {
+  showToast('⏳ Gerando PDF...');
+  if (!window.jspdf) {
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+      .then(() => gerarPDF())
+      .catch(() => showToast('❌ Erro ao carregar PDF'));
+  } else { gerarPDF(); }
+}
+
+function gerarPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'landscape', unit:'mm', format:'a4' });
+  const mes = MESES[curMonth];
+  const d   = DATA[mk()];
+  const tar = d._tarifa, con = d._consumoNaturgy;
+  const W   = doc.internal.pageSize.getWidth();
+  const H   = doc.internal.pageSize.getHeight();
+  const MG  = 13, CW = W - MG*2;
+
+  const C = { bg:[13,15,20],s1:[22,24,32],s2:[30,32,40],bdr:[42,45,58],
+    acc:[240,165,0],blue:[74,158,255],green:[46,204,113],txt:[232,234,240],muted:[107,112,128] };
+
+  let tot=0;
+  for(const a of APTOS){ const r=d[ak(a)]; if(r.ant!=null&&r.atu!=null) tot+=r.atu-r.ant; }
+  const nat  = tar&&con ? tar*con : null;
+  const corr = nat&&tot>0 ? nat/tot : null;       // tarifa corrigida
+  const tVal = corr ? tot*corr : (tar?tot*tar:null); // usa tarifa corrigida
+
+  const hH=30,hC=18,hI=9,hTH=8,hF=14,rSm=3,rMd=5;
+  const avail = H - hH-rSm - hC-rSm - hI-rMd - hTH - 9 - hF-rMd;
+  const rH = Math.max(4.5, avail / APTOS.length);
+
+  // BG
+  doc.setFillColor(...C.bg); doc.rect(0,0,W,H,'F');
+
+  // Header
+  doc.setFillColor(...C.s1); doc.rect(0,0,W,hH,'F');
+  doc.setDrawColor(...C.bdr); doc.setLineWidth(.25); doc.line(0,hH,W,hH);
+  doc.setFillColor(...C.acc); doc.roundedRect(MG,6,12,12,2,2,'F');
+  doc.setTextColor(...C.bg); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+  doc.text('GÁS',MG+6,13.5,{align:'center'});
+  doc.setTextColor(...C.txt); doc.setFontSize(11); doc.setFont('helvetica','bold');
+  doc.text('Relatório de Consumo de Gás 2026',MG+16,11);
+  doc.setTextColor(...C.acc); doc.setFontSize(8.5); doc.setFont('helvetica','bold');
+  doc.text(COND.nome,MG+16,18);
+  doc.setTextColor(...C.muted); doc.setFontSize(6.5); doc.setFont('helvetica','normal');
+  doc.text('CNPJ: '+COND.cnpj,MG+16,24);
+  doc.setFillColor(...C.acc); doc.roundedRect(W-MG-42,5,42,20,3,3,'F');
+  doc.setTextColor(...C.bg); doc.setFontSize(6.5); doc.setFont('helvetica','bold');
+  doc.text('COMPETÊNCIA',W-MG-21,11.5,{align:'center'});
+  doc.setFontSize(10); doc.text(mes.toUpperCase(),W-MG-21,20,{align:'center'});
+
+  // Cards
+  let y=hH+rSm;
+  const cW=(CW-9)/4;
+  [[C.txt,'CONSUMO TOTAL',tot>0?tot+' m³':'—'],[C.acc,'VALOR TOTAL',tVal?fmtR(tVal):'—'],
+   [C.blue,'VALOR NATURGY',nat?fmtR(nat):'—'],[C.green,'TARIFA CORRIGIDA',corr?fmtT(corr)+'/m³':'—']]
+  .forEach(([c,lbl,val],i)=>{
+    const x=MG+i*(cW+3);
+    doc.setFillColor(...C.s2); doc.roundedRect(x,y,cW,hC,2,2,'F');
+    doc.setDrawColor(...C.bdr); doc.setLineWidth(.12); doc.roundedRect(x,y,cW,hC,2,2,'S');
+    doc.setFillColor(...c); doc.roundedRect(x,y,cW,1.5,1,1,'F');
+    doc.setTextColor(...C.muted); doc.setFontSize(5.5); doc.setFont('helvetica','normal');
+    doc.text(lbl,x+cW/2,y+7,{align:'center'});
+    doc.setTextColor(...c); doc.setFontSize(8.5); doc.setFont('helvetica','bold');
+    doc.text(val,x+cW/2,y+14,{align:'center'});
+  });
+
+  // Info bar
+  y+=hC+rSm;
+  doc.setFillColor(...C.s1); doc.roundedRect(MG,y,CW,hI,2,2,'F');
+  doc.setDrawColor(...C.bdr); doc.setLineWidth(.12); doc.roundedRect(MG,y,CW,hI,2,2,'S');
+  doc.setTextColor(...C.muted); doc.setFontSize(6); doc.setFont('helvetica','normal');
+  doc.text(
+    `Tarifa NATURGY: ${tar?'R$ '+tar.toFixed(4).replace('.',','):'—'}/m³   |   Consumo: ${con??'—'} m³   |   Valor NATURGY: ${nat?fmtR(nat):'—'}   |   Gerado: ${new Date().toLocaleDateString('pt-BR')}`,
+    MG+CW/2,y+5.8,{align:'center'}
+  );
+
+  // Table
+  y+=hI+rMd;
+  const cols=[{l:'APTO',w:14},{l:'MED. ANT (m³)',w:38},{l:'MED. ATU (m³)',w:36},{l:'CONSUMO (m³)',w:32},{l:'VALOR (R$)',w:42}];
+  const tcw=cols.reduce((s,c)=>s+c.w,0);
+  cols.forEach(c=>c.w=c.w*(CW/tcw));
+  doc.setFillColor(...C.s2); doc.rect(MG,y,CW,hTH,'F');
+  doc.setDrawColor(...C.bdr); doc.setLineWidth(.12); doc.rect(MG,y,CW,hTH,'S');
+  let xc=MG;
+  cols.forEach((col,i)=>{
+    doc.setTextColor(...C.muted); doc.setFontSize(5.5); doc.setFont('helvetica','bold');
+    doc.text(col.l,xc+col.w/2,y+5.3,{align:'center'});
+    if(i<cols.length-1){doc.setDrawColor(...C.bdr);doc.setLineWidth(.08);doc.line(xc+col.w,y,xc+col.w,y+hTH);}
+    xc+=col.w;
+  });
+  let yR=y+hTH;
+  APTOS.forEach((apto,idx)=>{
+    const r=d[ak(apto)];
+    const cons=(r.ant!=null&&r.atu!=null)?r.atu-r.ant:null;
+    const val=(cons!=null&&(corr||tar))?cons*(corr||tar):null;  // tarifa corrigida
+    if(idx%2===0){doc.setFillColor(18,20,28);doc.rect(MG,yR,CW,rH,'F');}
+    doc.setDrawColor(...C.bdr);doc.setLineWidth(.06);doc.line(MG,yR+rH,MG+CW,yR+rH);
+    [[String(apto),C.txt,true],[r.ant!=null?String(r.ant):'—',r.ant!=null?C.txt:C.muted,false],
+     [r.atu!=null?String(r.atu):'—',r.atu!=null?C.txt:C.muted,false],
+     [cons!=null?String(cons):'—',cons!=null&&cons>0?C.txt:C.muted,false],
+     [val!=null?fmtR(val):'—',val!=null?C.green:C.muted,false]]
+    .forEach(([t,c,b],i)=>{
+      xc=MG+cols.slice(0,i).reduce((s,cc)=>s+cc.w,0);
+      doc.setTextColor(...c);doc.setFontSize(5.8);doc.setFont('helvetica',b?'bold':'normal');
+      doc.text(t,xc+cols[i].w/2,yR+rH*.68,{align:'center'});
+      if(i<cols.length-1){doc.setDrawColor(...C.bdr);doc.setLineWidth(.05);doc.line(xc+cols[i].w,yR,xc+cols[i].w,yR+rH);}
+    });
+    yR+=rH;
+  });
+  // Total
+  doc.setFillColor(28,22,6);doc.rect(MG,yR,CW,9,'F');
+  doc.setDrawColor(...C.acc);doc.setLineWidth(.35);doc.line(MG,yR,MG+CW,yR);
+  xc=MG;
+  ['TOTAL','—','—',String(tot)+' m³',tVal?fmtR(tVal):'—'].forEach((t,i)=>{
+    doc.setTextColor(...C.acc);doc.setFontSize(7);doc.setFont('helvetica','bold');
+    doc.text(t,xc+cols[i].w/2,yR+6,{align:'center'});
+    xc+=cols[i].w;
+  });
+  // Footer
+  const yF=yR+9+rMd;
+  doc.setFillColor(...C.s1);doc.rect(MG,yF,CW,hF,'F');
+  doc.setDrawColor(...C.bdr);doc.setLineWidth(.12);doc.rect(MG,yF,CW,hF,'S');
+  doc.setTextColor(...C.muted);doc.setFontSize(6);doc.setFont('helvetica','normal');
+  doc.text(COND.nome+'  |  CNPJ: '+COND.cnpj,MG+3,yF+5.5);
+  doc.text('Gerado em '+new Date().toLocaleString('pt-BR'),MG+CW-3,yF+5.5,{align:'right'});
+  doc.setTextColor(...C.acc);doc.setFontSize(5.5);
+  doc.text('Sistema de Controle de Gás 2026',MG+CW/2,yF+10.5,{align:'center'});
+
+  doc.save(`Gas_${mes}_2026.pdf`);
+  showToast('📄 PDF gerado!');
+}
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[src="${src}"]`)) { res(); return; }
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+// Click outside modals to close
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════════════
+// IMPORT EXCEL
+// ═══════════════════════════════════════════════════════
+// Estrutura esperada do template exportado pelo sistema:
+//   Row 1:  Condomínio Fernando Araújo
+//   Row 2:  CNPJ: ...
+//   Row 3:  Relatório de Consumo de Gás - {MÊS} 2026
+//   Row 5:  cabeçalhos
+//   Row 6-26: dados dos 21 aptos  (col A=apto, B=ant, C=atu)
+//   Row 27: TOTAL
+//   Row 29: Tarifa NATURGY (R$/m³) | valor em col B
+//   Row 30: Consumo NATURGY (m³)   | valor em col B
+
+let _impData = null;   // dados parseados do xlsx
+let _impMonth = null;  // mês de destino escolhido
+
+function openImport() {
+  impReset();
+  openModal('modal-import');
+}
+
+function impReset() {
+  _impData  = null;
+  _impMonth = null;
+  document.getElementById('imp-step1').style.display = '';
+  document.getElementById('imp-step2').style.display = 'none';
+  document.getElementById('imp-confirm-btn').style.display = 'none';
+  document.getElementById('imp-drop').classList.remove('drag');
+}
+
+// Drag & drop handlers
+function impDragOver(e)  { e.preventDefault(); document.getElementById('imp-drop').classList.add('drag'); }
+function impDragLeave(e) { document.getElementById('imp-drop').classList.remove('drag'); }
+function impDrop(e) {
+  e.preventDefault();
+  document.getElementById('imp-drop').classList.remove('drag');
+  const f = e.dataTransfer?.files?.[0];
+  if (f) processImpFile(f);
+}
+function impFileSelected(inp) {
+  const f = inp.files?.[0];
+  if (f) processImpFile(f);
+}
+
+async function processImpFile(file) {
+  if (!file.name.match(/\.xlsx?$/i)) {
+    showToast('❌ Use um arquivo .xlsx');
+    return;
+  }
+  showToast('⏳ Lendo arquivo...');
+  try {
+    if (!window.XLSX) {
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    }
+    const buf  = await file.arrayBuffer();
+    const wb   = XLSX.read(buf, { type:'array' });
+    _impData   = parseImpWorkbook(wb, file.name);
+    showImpPreview(_impData);
+  } catch(err) {
+    showToast('❌ Erro ao ler arquivo: ' + err.message);
+    console.error(err);
+  }
+}
+
+function parseImpWorkbook(wb, fileName) {
+  // Aceita qualquer sheet que bata com um mês, ou pega a primeira
+  let ws = null;
+  let detectedMonth = null;
+
+  for (const sname of wb.SheetNames) {
+    const idx = MESES.findIndex(m => m.toLowerCase() === sname.trim().toLowerCase());
+    if (idx >= 0) { ws = wb.Sheets[sname]; detectedMonth = idx; break; }
+  }
+  if (!ws) ws = wb.Sheets[wb.SheetNames[0]];
+
+  // Converte para array de arrays (raw values)
+  const rows = XLSX.utils.sheet_to_json(ws, { header:1, defval:null, raw:true });
+
+  // Detecta mês pelo título (Row 3, index 2)
+  if (detectedMonth === null) {
+    const titulo = String(rows[2]?.[0] ?? '');
+    for (let i = 0; i < MESES.length; i++) {
+      if (titulo.includes(MESES[i])) { detectedMonth = i; break; }
+    }
+  }
+
+  // Lê aptos: rows 6-26 → índices 5-25
+  const aptoRows = [];
+  for (let r = 5; r <= 25; r++) {
+    const row  = rows[r] ?? [];
+    const apto = Number(row[0]);
+    if (!APTOS.includes(apto)) continue;
+    const ant = row[1] !== null && row[1] !== '' ? Number(row[1]) : null;
+    const atu = row[2] !== null && row[2] !== '' ? Number(row[2]) : null;
+    aptoRows.push({
+      apto,
+      ant: isNaN(ant) ? null : ant,
+      atu: isNaN(atu) ? null : atu,
+    });
+  }
+
+  // Lê NATURGY: row 29 = índice 28, row 30 = índice 29
+  let tarifa  = null, consumoNat = null;
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r] ?? [];
+    const lbl = String(row[0] ?? '').toLowerCase();
+    if (lbl.includes('tarifa naturgy') || lbl.includes('tarifa (r$/m')) {
+      tarifa = row[1] !== null && row[1] !== '' ? Number(row[1]) : null;
+    }
+    if (lbl.includes('consumo naturgy') || lbl.includes('consumo  naturgy')) {
+      consumoNat = row[1] !== null && row[1] !== '' ? Number(row[1]) : null;
+    }
+  }
+
+  const filled = aptoRows.filter(r => r.ant !== null || r.atu !== null).length;
+
+  return {
+    fileName,
+    detectedMonth,
+    aptoRows,
+    tarifa:  (tarifa    && !isNaN(tarifa))    ? tarifa    : null,
+    consumo: (consumoNat && !isNaN(consumoNat)) ? consumoNat : null,
+    filled,
+    total: aptoRows.length,
+  };
+}
+
+function showImpPreview(d) {
+  document.getElementById('imp-step1').style.display = 'none';
+  document.getElementById('imp-step2').style.display = '';
+
+  // Status badge do arquivo
+  const hasData = d.filled > 0;
+  const statusEl = document.getElementById('imp-file-status');
+  statusEl.innerHTML = `
+    <div class="imp-status ${hasData ? 'ok' : 'warn'}">
+      <span>${hasData ? '✅' : '⚠️'}</span>
+      <span><strong>${d.fileName}</strong> — ${d.filled} apartamento(s) com dados</span>
+    </div>`;
+
+  // Seletor de mês
+  const msel = document.getElementById('imp-month-sel');
+  msel.innerHTML = '';
+  _impMonth = d.detectedMonth ?? curMonth;
+  MESES.forEach((m, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ims-btn' + (i === _impMonth ? ' selected' : '');
+    btn.textContent = m.substring(0, 3) + (i < 9 ? ' 0'+(i+1) : ' '+(i+1));
+    btn.onclick = () => {
+      _impMonth = i;
+      msel.querySelectorAll('.ims-btn').forEach((b,j) => b.classList.toggle('selected', j===i));
+      refreshImpPreview();
+    };
+    msel.appendChild(btn);
+  });
+
+  // Info NATURGY
+  const natEl = document.getElementById('imp-nat-info');
+  natEl.innerHTML = `
+    <div class="imp-info-card ${d.tarifa ? 'purple' : ''}">
+      <span class="iic-lbl">Tarifa (R$/m³)</span>
+      <span class="iic-val" style="color:${d.tarifa ? 'var(--purple)' : 'var(--muted)'}">
+        ${d.tarifa ? 'R$ '+d.tarifa.toFixed(4).replace('.',',') : 'Não encontrado'}
+      </span>
+    </div>
+    <div class="imp-info-card ${d.consumo ? 'purple' : ''}">
+      <span class="iic-lbl">Consumo NATURGY (m³)</span>
+      <span class="iic-val" style="color:${d.consumo ? 'var(--purple)' : 'var(--muted)'}">
+        ${d.consumo ?? 'Não encontrado'}
+      </span>
+    </div>`;
+
+  refreshImpPreview();
+}
+
+function refreshImpPreview() {
+  if (!_impData) return;
+  const d         = _impData;
+  const destMonth = _impMonth ?? curMonth;
+  const existing  = DATA[String(destMonth)];
+  const tar       = d.tarifa ?? existing._tarifa;
+
+  // Count badge
+  const filled = d.aptoRows.filter(r => r.ant !== null || r.atu !== null).length;
+  const overwrites = d.aptoRows.filter(r => {
+    const ex = existing[String(r.apto)];
+    return (r.ant !== null && ex.ant !== null && r.ant !== ex.ant) ||
+           (r.atu !== null && ex.atu !== null && r.atu !== ex.atu);
+  }).length;
+  const badge = overwrites > 0
+    ? `<span class="imp-badge warn">⚠️ ${overwrites} sobrescritas</span>`
+    : `<span class="imp-badge ok">✅ Sem conflitos</span>`;
+  document.getElementById('imp-count-badge').innerHTML =
+    `<span class="imp-badge ok">${filled} com dados</span>${badge}`;
+
+  // Preview table
+  const tbody = document.getElementById('imp-preview-body');
+  tbody.innerHTML = '';
+  for (const row of d.aptoRows) {
+    const ex   = existing[String(row.apto)] ?? { ant:null, atu:null };
+    const cons = (row.ant !== null && row.atu !== null) ? row.atu - row.ant : null;
+    const val  = (cons !== null && tar) ? cons * tar : null;
+    const changed = (row.ant !== null && row.ant !== ex.ant) ||
+                    (row.atu !== null && row.atu !== ex.atu);
+    const antCls = row.ant !== null ? (ex.ant !== null && row.ant !== ex.ant ? 'val-overwrite' : 'val-new') : 'val-empty';
+    const atuCls = row.atu !== null ? (ex.atu !== null && row.atu !== ex.atu ? 'val-overwrite' : 'val-new') : 'val-empty';
+    const tr = document.createElement('tr');
+    if (changed) tr.className = 'row-changed';
+    tr.innerHTML = `
+      <td>${row.apto}</td>
+      <td class="${antCls}">${row.ant ?? '—'}</td>
+      <td class="${atuCls}">${row.atu ?? '—'}</td>
+      <td class="${cons !== null ? 'val-new' : 'val-empty'}">${cons ?? '—'}</td>
+      <td class="${val !== null ? 'val-new' : 'val-empty'}">${val !== null ? fmtR(val) : '—'}</td>`;
+    tbody.appendChild(tr);
+  }
+
+  document.getElementById('imp-confirm-btn').style.display =
+    (filled > 0) ? 'inline-flex' : 'none';
+}
+
+function applyImport() {
+  if (!_impData) return;
+  const d         = _impData;
+  const destMonth = _impMonth ?? curMonth;
+  const mk2       = String(destMonth);
+  const overwrite = document.getElementById('imp-overwrite').checked;
+
+  // Aplica dados dos aptos
+  let applied = 0;
+  for (const row of d.aptoRows) {
+    const ak2 = String(row.apto);
+    if (!DATA[mk2][ak2]) DATA[mk2][ak2] = { ant:null, atu:null };
+    if (row.ant !== null && (overwrite || DATA[mk2][ak2].ant === null)) {
+      DATA[mk2][ak2].ant = row.ant; applied++;
+    }
+    if (row.atu !== null && (overwrite || DATA[mk2][ak2].atu === null)) {
+      DATA[mk2][ak2].atu = row.atu; applied++;
+    }
+  }
+
+  // Aplica NATURGY
+  if (d.tarifa !== null  && (overwrite || DATA[mk2]._tarifa  === null))
+    DATA[mk2]._tarifa = d.tarifa;
+  if (d.consumo !== null && (overwrite || DATA[mk2]._consumoNaturgy === null))
+    DATA[mk2]._consumoNaturgy = d.consumo;
+
+  // Propaga atu → ant do mês seguinte (se destMonth < 11)
+  if (destMonth < 11) {
+    const nk = String(destMonth + 1);
+    for (const row of d.aptoRows) {
+      if (row.atu !== null) {
+        if (!DATA[nk][String(row.apto)]) DATA[nk][String(row.apto)] = { ant:null, atu:null };
+        DATA[nk][String(row.apto)].ant = row.atu;
+      }
+    }
+  }
+
+  persist();
+  refreshMonthBtns();
+  closeModal('modal-import');
+
+  // Navega ao mês importado e re-renderiza
+  if (destMonth !== curMonth) {
+    curMonth = destMonth;
+    refreshMonthBtns();
+  }
+  renderLanc();
+  showToast(`✅ ${MESES[destMonth]}: ${d.filled} aptos importados!`);
+}
+
+// ── START
+init();
+</script>
+</body>
+</html>
